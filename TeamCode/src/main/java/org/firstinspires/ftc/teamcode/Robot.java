@@ -58,6 +58,7 @@ public class Robot {
 
     private double targetVelocity = DEFAULT_TARGET_VELOCITY;
     private boolean feeding = false;
+    private boolean flywheelSpeedControl = true;
 
     /** Finds and configures the hardware. Nothing moves: robots must stay still after INIT. */
     public Robot(HardwareMap hardwareMap) {
@@ -92,6 +93,35 @@ public class Robot {
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
+
+        // Both Expansion Hub motors start fully switched off.
+        stopFlywheel();
+        setIntake(0);
+    }
+
+    // ---- Switching motors fully off ----
+    // A motor that is only set to power 0 is still driven by the hub (and the flywheel's speed
+    // control keeps working). When a motor should be stopped, its hub output is switched off
+    // completely, so nothing the hub does can make it creep.
+
+    private static void off(DcMotorEx motor) {
+        motor.setPower(0);
+        if (motor.isMotorEnabled()) {
+            motor.setMotorDisable();
+        }
+    }
+
+    private static void on(DcMotorEx motor) {
+        if (!motor.isMotorEnabled()) {
+            motor.setMotorEnable();
+        }
+    }
+
+    private void setFlywheelSpeedControl(boolean useEncoder) {
+        if (flywheelSpeedControl != useEncoder) {
+            flywheel.setMode(useEncoder ? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            flywheelSpeedControl = useEncoder;
+        }
     }
 
     // ---- Drivetrain ----
@@ -117,10 +147,15 @@ public class Robot {
     // ---- Launcher ----
 
     public void spinUp() {
+        on(flywheel);
+        setFlywheelSpeedControl(true);
         flywheel.setVelocity(targetVelocity);
     }
 
     public void reverseFlywheel() {
+        feeding = false;
+        on(flywheel);
+        setFlywheelSpeedControl(false);
         flywheel.setPower(FLYWHEEL_REVERSE_POWER);
     }
 
@@ -132,9 +167,16 @@ public class Robot {
         return feeding;
     }
 
+    /** Switches the flywheel fully off. It coasts to a stop (FLOAT), which can take a few seconds. */
     public void stopFlywheel() {
         feeding = false;
-        flywheel.setPower(0);
+        setFlywheelSpeedControl(false);
+        off(flywheel);
+    }
+
+    /** True if the flywheel is being told to spin but its encoder says it turns backwards. */
+    public boolean flywheelEncoderLooksWrong() {
+        return flywheel.isMotorEnabled() && flywheelSpeedControl && getFlywheelVelocity() < -100;
     }
 
     /** Forgets that we were feeding, so the next launch waits for full speed again. */
@@ -158,7 +200,19 @@ public class Robot {
     // ---- Intake, feeder, pusher ----
 
     public void setIntake(double power) {
-        intake.setPower(power);
+        if (power == 0) {
+            off(intake);
+        } else {
+            on(intake);
+            intake.setPower(power);
+        }
+    }
+
+    /** One line for telemetry: what each Expansion Hub motor is being told to do. */
+    public String expansionHubStatus() {
+        return String.format("flywheel %s %.0f t/s | intake %s %.2f",
+                flywheel.isMotorEnabled() ? "ON" : "off", getFlywheelVelocity(),
+                intake.isMotorEnabled() ? "ON" : "off", intake.getPower());
     }
 
     public void setFeeder(double power) {

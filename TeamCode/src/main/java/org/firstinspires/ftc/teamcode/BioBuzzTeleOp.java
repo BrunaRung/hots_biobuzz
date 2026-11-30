@@ -134,6 +134,11 @@ public class BioBuzzTeleOp extends LinearOpMode {
         // If the intake moves while this says "off", the cause is wiring or configuration, not the code.
         telemetry.addData("Intake", "%s   power %.2f   trigger %.2f",
                 intakeReason, robot.intake.getPower(), gamepad1.right_trigger);
+        // "off" here means the hub output is switched off: if a motor still turns, it is not the code.
+        telemetry.addData("Expansion Hub", robot.expansionHubStatus());
+        if (robot.flywheelEncoderLooksWrong()) {
+            telemetry.addLine("WARNING: flywheel encoder reads backwards or is on the wrong port");
+        }
         telemetry.update();
     }
 }

@@ -42,11 +42,11 @@ public class IntakeCheck extends LinearOpMode {
         while (opModeIsActive()) {
             if (gamepad1.xWasPressed()) {
                 brake = !brake;
-                intake.setZeroPowerBehavior(brake ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT);
+                robot.intake.setZeroPowerBehavior(brake ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT);
             }
 
             double command = gamepad1.a ? TEST_POWER : gamepad1.b ? -TEST_POWER : 0;
-            intake.setPower(command);
+            robot.setIntake(command);         // 0 switches the hub output off
 
             // Everything else stays off, so nothing else can be mistaken for the intake.
             robot.drive(0, 0, 0);
@@ -65,6 +65,8 @@ public class IntakeCheck extends LinearOpMode {
             telemetry.addData("intake speed", "%.0f ticks/s", intake.getVelocity());
             telemetry.addData("moved while told to stop", "%d ticks", maxDrift);
             telemetry.addData("at zero power", brake ? "BRAKE (X to change)" : "FLOAT (X to change)");
+            telemetry.addData("Expansion Hub", robot.expansionHubStatus());
+            telemetry.addLine("Both say off: if either still turns, it is wiring or mechanical, not the code.");
             telemetry.addData("intake is", "%s", intake.getConnectionInfo());
             telemetry.update();
         }
