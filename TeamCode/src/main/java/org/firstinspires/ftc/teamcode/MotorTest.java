@@ -32,13 +32,13 @@ public class MotorTest extends LinearOpMode {
             if (gamepad1.bWasPressed()) robot.pusherUp();
 
             telemetry.addLine("Wheels must roll toward the INTAKE side:");
-            telemetry.addData("dpad up", "leftFront   (Control 3)  %d",
+            telemetry.addData("dpad up", "left_front_drive   (Control 3)  %d",
                     robot.leftFront.getCurrentPosition());
-            telemetry.addData("dpad right", "rightFront  (Control 2)  %d",
+            telemetry.addData("dpad right", "right_front_drive  (Control 2)  %d",
                     robot.rightFront.getCurrentPosition());
-            telemetry.addData("dpad left", "leftBack    (Control 1)  %d",
+            telemetry.addData("dpad left", "left_back_drive    (Control 1)  %d",
                     robot.leftBack.getCurrentPosition());
-            telemetry.addData("dpad down", "rightBack   (Control 0)  %d",
+            telemetry.addData("dpad down", "right_back_drive   (Control 0)  %d",
                     robot.rightBack.getCurrentPosition());
             telemetry.addData("left bumper", "flywheel launches  (Expansion 0)  %.0f ticks/s",
                     robot.getFlywheelVelocity());

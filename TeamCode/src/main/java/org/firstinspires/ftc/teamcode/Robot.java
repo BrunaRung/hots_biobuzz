@@ -13,10 +13,10 @@ import com.qualcomm.robotcore.hardware.Servo;
  *
  * Driver Station configuration (names must match exactly):
  *
- *   Control Hub    motor 0   rightBack     REV UltraPlanetary HD Hex
- *   Control Hub    motor 1   leftBack      REV UltraPlanetary HD Hex
- *   Control Hub    motor 2   rightFront    REV UltraPlanetary HD Hex
- *   Control Hub    motor 3   leftFront     REV UltraPlanetary HD Hex
+ *   Control Hub    motor 0   right_back_drive     REV UltraPlanetary HD Hex
+ *   Control Hub    motor 1   left_back_drive      REV UltraPlanetary HD Hex
+ *   Control Hub    motor 2   right_front_drive    REV UltraPlanetary HD Hex
+ *   Control Hub    motor 3   left_front_drive     REV UltraPlanetary HD Hex
  *   Control Hub    servo 0   feeder        Continuous Rotation Servo
  *   Control Hub    servo 1   pollenPusher  Servo
  *   Expansion Hub  motor 0   flywheel      REV UltraPlanetary HD Hex
@@ -62,10 +62,10 @@ public class Robot {
 
     /** Finds and configures the hardware. Nothing moves: robots must stay still after INIT. */
     public Robot(HardwareMap hardwareMap) {
-        rightBack = hardwareMap.get(DcMotorEx.class, "rightBack");
-        leftBack = hardwareMap.get(DcMotorEx.class, "leftBack");
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
+        rightBack = hardwareMap.get(DcMotorEx.class, "right_back_drive");
+        leftBack = hardwareMap.get(DcMotorEx.class, "left_back_drive");
+        rightFront = hardwareMap.get(DcMotorEx.class, "right_front_drive");
+        leftFront = hardwareMap.get(DcMotorEx.class, "left_front_drive");
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         feeder = hardwareMap.get(CRServo.class, "feeder");
