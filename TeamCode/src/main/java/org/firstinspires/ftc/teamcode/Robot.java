@@ -44,8 +44,8 @@ public class Robot {
     static final double FEED_STOP_TOLERANCE = 50;
     static final double FLYWHEEL_REVERSE_POWER = -0.55;
 
-    static final double PUSHER_UP = 1.0;
-    static final double PUSHER_DOWN = 0.0;
+    static final double PUSHER_UP = 0.5;
+    static final double PUSHER_DOWN = 0.15;
 
     final DcMotorEx rightBack;
     final DcMotorEx leftBack;

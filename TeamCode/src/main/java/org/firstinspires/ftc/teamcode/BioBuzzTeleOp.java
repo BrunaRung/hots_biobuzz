@@ -8,10 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
  *
  *   Left stick            drive and strafe
  *   Right stick X         turn
- *   Left trigger          slow down (further = slower)
- *   Left bumper  (hold)   launch: spin up, then feed whenever the flywheel is at speed
- *   Right bumper (hold)   intake in
- *   Right trigger (hold)  intake out (always wins, use it to drop a 5th piece)
+ *   Left bumper  (hold)   intake in
+ *   Left trigger (hold)   intake out (always wins, use it to drop a 5th piece)
+ *   Right bumper (hold)   slow down
+ *   Right trigger (hold)  launch: spin up, then feed whenever the flywheel is at speed
  *   Y / Triangle (hold)   spin flywheel without feeding
  *   X / Square   (hold)   reverse flywheel to clear a jam
  *   Dpad up / down        feeder forward / reverse
@@ -24,13 +24,13 @@ public class BioBuzzTeleOp extends LinearOpMode {
 
     static final double VELOCITY_STEP = 20;
     static final double SLOWEST_SPEED = 0.3;
-    /** Right trigger must be pressed past half way, so a resting finger or a worn trigger does nothing. */
+    /** A trigger must be pressed past half way, so a resting finger or a worn trigger does nothing. */
     static final double TRIGGER_THRESHOLD = 0.5;
     /** Set to false if the intake should only ever run on right bumper / right trigger. */
     static final boolean INTAKE_HELPS_LAUNCH = true;
 
     private Robot robot;
-    /** True from the first shot until left bumper is released, so the intake does not start and stop. */
+    /** True from the first shot until right trigger is released, so the intake does not start and stop. */
     private boolean launchStarted = false;
     private String intakeReason = "off";
 
@@ -57,7 +57,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
     }
 
     private void driveControls() {
-        double speed = 1.0 - (1.0 - SLOWEST_SPEED) * gamepad1.left_trigger;
+        double speed = gamepad1.right_bumper ? SLOWEST_SPEED : 1.0;
         // Stick Y is negative when pushed up.
         robot.drive(
                 -gamepad1.left_stick_y * speed,
@@ -75,7 +75,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
         if (gamepad1.x) {
             robot.resetFeeding();
             robot.reverseFlywheel();
-        } else if (gamepad1.left_bumper) {
+        } else if (gamepad1.right_trigger > TRIGGER_THRESHOLD) {
             feedingShot = robot.spinUpAndCheckReady();
         } else if (gamepad1.y) {
             robot.resetFeeding();
@@ -96,19 +96,19 @@ public class BioBuzzTeleOp extends LinearOpMode {
     }
 
     private void intakeControls(boolean feedingShot) {
-        // Remember that a launch has begun, and forget it as soon as left bumper is let go.
-        if (!gamepad1.left_bumper || gamepad1.x) {
+        // Remember that a launch has begun, and forget it as soon as right trigger is let go.
+        if (gamepad1.right_trigger <= TRIGGER_THRESHOLD || gamepad1.x) {
             launchStarted = false;
         } else if (feedingShot) {
             launchStarted = true;
         }
 
-        if (gamepad1.right_trigger > TRIGGER_THRESHOLD) {
+        if (gamepad1.left_trigger > TRIGGER_THRESHOLD) {
             robot.setIntake(-1);
-            intakeReason = "OUT (right trigger)";
-        } else if (gamepad1.right_bumper) {
+            intakeReason = "OUT (left trigger)";
+        } else if (gamepad1.left_bumper) {
             robot.setIntake(1);
-            intakeReason = "IN (right bumper)";
+            intakeReason = "IN (left bumper)";
         } else if (INTAKE_HELPS_LAUNCH && launchStarted) {
             // Carries pollen up to the feeder. Stays on for the whole launch instead of flickering.
             robot.setIntake(1);
@@ -133,7 +133,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
         telemetry.addData("Feeding", feedingShot ? "YES" : "no");
         // If the intake moves while this says "off", the cause is wiring or configuration, not the code.
         telemetry.addData("Intake", "%s   power %.2f   trigger %.2f",
-                intakeReason, robot.intake.getPower(), gamepad1.right_trigger);
+                intakeReason, robot.intake.getPower(), gamepad1.left_trigger);
         // "off" here means the hub output is switched off: if a motor still turns, it is not the code.
         telemetry.addData("Expansion Hub", robot.expansionHubStatus());
         if (robot.flywheelEncoderLooksWrong()) {

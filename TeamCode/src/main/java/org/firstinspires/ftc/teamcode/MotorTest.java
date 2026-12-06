@@ -43,8 +43,8 @@ public class MotorTest extends LinearOpMode {
             telemetry.addData("left bumper", "flywheel launches  (Expansion 0)  %.0f ticks/s",
                     robot.getFlywheelVelocity());
             telemetry.addData("right bumper", "intake pulls in  (Expansion 1)");
-            telemetry.addData("Y", "feeder toward flywheel  (servo 0)");
-            telemetry.addData("A / B", "pusher down / up  (servo 1)");
+            telemetry.addData("Y", "feeder toward flywheel  (Control servo 0)");
+            telemetry.addData("A / B", "pusher down / up  (Expansion servo 0)");
             telemetry.addLine("Flywheel ticks/s must be POSITIVE while launching.");
             telemetry.update();
         }
