@@ -27,7 +27,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
     /** A trigger must be pressed past half way, so a resting finger or a worn trigger does nothing. */
     static final double TRIGGER_THRESHOLD = 0.5;
     /** Set to false if the intake should only ever run on right bumper / right trigger. */
-    static final boolean INTAKE_HELPS_LAUNCH = true;
+    static final boolean INTAKE_HELPS_LAUNCH = false;
 
     private Robot robot;
     /** True from the first shot until right trigger is released, so the intake does not start and stop. */
