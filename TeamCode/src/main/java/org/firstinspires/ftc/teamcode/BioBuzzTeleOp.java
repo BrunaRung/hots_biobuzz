@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 
 /**
  * Driver control, one gamepad (Xbox name / PlayStation name):
@@ -11,13 +12,14 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
  *   Left bumper  (hold)   intake in
  *   Left trigger (hold)   intake out (always wins, use it to drop a 5th piece)
  *   Right bumper (hold)   slow down
- *   Right trigger (hold)  launch: spin up, then feed whenever the flywheel is at speed
- *   Y / Triangle (hold)   spin flywheel without feeding
- *   X / Square   (hold)   reverse flywheel to clear a jam
- *   Dpad up / down        feeder forward / reverse
+ *   Right trigger (hold)  launch: flywheel and feeder spin together (controller 2)
+ *   Y / Triangle (hold)   feeder forward, on its own (controller 2)
+ *   X / Square   (hold)   reverse flywheel and feeder together to clear a jam (controller 2)
+ *   Dpad up / down        feeder forward / reverse (controller 2, overrides the above)
  *   Dpad right / left     flywheel target +20 / -20 ticks/s
  *   A / Cross             pollen pusher down
  *   B / Circle            pollen pusher up
+ *   Y / Triangle (hold)   spin test servo ("testServo", continuous rotation), gamepad 1
  */
 @TeleOp(name = "BIOBUZZ TeleOp", group = "BIOBUZZ")
 public class BioBuzzTeleOp extends LinearOpMode {
@@ -30,6 +32,8 @@ public class BioBuzzTeleOp extends LinearOpMode {
     static final boolean INTAKE_HELPS_LAUNCH = false;
 
     private Robot robot;
+    /** Test servo. Stays null if "testServo" is missing from the robot configuration, so nothing crashes. */
+    private CRServo testServo;
     /** True from the first shot until right trigger is released, so the intake does not start and stop. */
     private boolean launchStarted = false;
     private String intakeReason = "off";
@@ -37,6 +41,7 @@ public class BioBuzzTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() {
         robot = new Robot(hardwareMap);
+        testServo = hardwareMap.tryGet(CRServo.class, "testServo");
 
         telemetry.addLine("Ready. Press START.");
         telemetry.update();
@@ -50,10 +55,12 @@ public class BioBuzzTeleOp extends LinearOpMode {
             boolean feedingShot = launcherControls();
             intakeControls(feedingShot);
             pusherControls();
+            testServoControls();
             showTelemetry(feedingShot);
         }
 
         robot.stopAll();
+        if (testServo != null) testServo.setPower(0);
     }
 
     private void driveControls() {
@@ -71,26 +78,27 @@ public class BioBuzzTeleOp extends LinearOpMode {
         if (gamepad1.dpadLeftWasPressed()) robot.adjustTargetVelocity(-VELOCITY_STEP);
 
         boolean feedingShot = false;
+        // The feeder follows the flywheel: same time, same direction.
+        double feederPower = 0;
 
         if (gamepad2.x) {
             robot.resetFeeding();
             robot.reverseFlywheel();
+            feederPower = -1;   // flywheel reversed, feeder reversed
         } else if (gamepad2.right_trigger > TRIGGER_THRESHOLD) {
             feedingShot = robot.spinUpAndCheckReady();
-        } else if (gamepad2.y) {
-            robot.resetFeeding();
-            robot.spinUp();
+            feederPower = 1;    // starts with the flywheel, no waiting for full speed
         } else {
             robot.stopFlywheel();
         }
 
-        // The manual feeder buttons override the automatic feed.
-        if (gamepad1.dpad_up) {
+        // Y and the dpad run the feeder by themselves and override the flywheel-linked feed.
+        if (gamepad2.y || gamepad2.dpad_up) {
             robot.setFeeder(1);
-        } else if (gamepad1.dpad_down) {
+        } else if (gamepad2.dpad_down) {
             robot.setFeeder(-1);
         } else {
-            robot.setFeeder(feedingShot ? 1 : 0);
+            robot.setFeeder(feederPower);
         }
         return feedingShot;
     }
@@ -127,7 +135,15 @@ public class BioBuzzTeleOp extends LinearOpMode {
         }
     }
 
+    /** Spins the test servo while Y (gamepad 1) is held. */
+    private void testServoControls() {
+        if (testServo != null) {
+            testServo.setPower(gamepad1.y ? 1.0 : 0);
+        }
+    }
+
     private void showTelemetry(boolean feedingShot) {
+        telemetry.addData("Test servo", testServo == null ? "NOT IN CONFIG" : (gamepad1.y ? "spinning" : "off"));
         telemetry.addData("Flywheel", "%.0f / %.0f ticks/s",
                 robot.getFlywheelVelocity(), robot.getTargetVelocity());
         telemetry.addData("Feeding", feedingShot ? "YES" : "no");
