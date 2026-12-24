@@ -1,3 +1,5 @@
+> **Team notes:** Limelight, field-centric driving and auto-aim are explained in [LIMELIGHT_README.md](LIMELIGHT_README.md).
+
 ## NOTICE
 
 This repository contains the public FTC SDK for the BIOBUZZ (2026-2027) competition season.

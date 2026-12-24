@@ -57,6 +57,8 @@ public class Robot {
     final Servo pollenPusher;
 
     private double targetVelocity = DEFAULT_TARGET_VELOCITY;
+    /** Added to the target while aiming, for the distance to the HIVE. 0 when not aiming. */
+    private double rangeAdjust = 0;
     private boolean feeding = false;
     private boolean flywheelSpeedControl = true;
 
@@ -149,7 +151,7 @@ public class Robot {
     public void spinUp() {
         on(flywheel);
         setFlywheelSpeedControl(true);
-        flywheel.setVelocity(targetVelocity);
+        flywheel.setVelocity(getTargetVelocity());
     }
 
     public void reverseFlywheel() {
@@ -162,7 +164,7 @@ public class Robot {
     /** Call every loop while launching. Returns true while pollen should be fed. */
     public boolean spinUpAndCheckReady() {
         spinUp();
-        double error = Math.abs(getFlywheelVelocity() - targetVelocity);
+        double error = Math.abs(getFlywheelVelocity() - getTargetVelocity());
         feeding = error <= (feeding ? FEED_STOP_TOLERANCE : FEED_START_TOLERANCE);
         return feeding;
     }
@@ -189,7 +191,11 @@ public class Robot {
     }
 
     public double getTargetVelocity() {
-        return targetVelocity;
+        return Math.max(MIN_TARGET_VELOCITY, Math.min(MAX_TARGET_VELOCITY, targetVelocity + rangeAdjust));
+    }
+
+    public void setRangeAdjust(double ticksPerSecond) {
+        rangeAdjust = ticksPerSecond;
     }
 
     public void adjustTargetVelocity(double change) {
